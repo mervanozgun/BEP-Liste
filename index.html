@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Önbelleği tamamen devre dışı bırak -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>BEP Öğrenci Listesi - Tam Veri (Güncel)</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        /* stiller aynen korundu (kod kalabalığı olmaması için kısaltıldı) */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            animation: fadeIn 1s ease;
+        }
+        h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .teacher-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease;
+        }
+        .teacher-select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+        .teacher-select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--secondary-color); transform: translateY(-2px); }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #219653; transform: translateY(-2px); }
+        .btn-accent { background-color: var(--accent-color); color: white; }
+        .btn-accent:hover { background-color: #c0392b; transform: translateY(-2px); }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-warning:hover { background-color: #e67e22; transform: translateY(-2px); }
+        .info-box {
+            background-color: #e8f4fc;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            animation: fadeIn 1s ease;
+        }
+        .student-table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: slideUp 0.8s ease;
+            margin-bottom: 30px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f1f9ff; transform: scale(1.01); transition: var(--transition); }
+        .no-data { text-align: center; padding: 40px; color: #7f8c8d; font-style: italic; }
+        .student-count { padding: 15px; background-color: var(--light-color); font-weight: 600; text-align: center; }
+        .special-status {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .special-status:hover {
+            white-space: normal;
+            overflow: visible;
+            z-index: 10;
+            position: relative;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            padding: 5px;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.8rem; }
+            .action-buttons { flex-direction: column; }
+            .btn { width: 100%; }
+            th, td { padding: 10px 8px; font-size: 0.9rem; }
+            table { display: block; overflow-x: auto; }
+            .special-status { max-width: 150px; }
+        }
+        @media print {
+            body { padding: 0; background: white; }
+            header, .teacher-section, .action-buttons { display: none; }
+            .student-table-container { box-shadow: none; border-radius: 0; }
+            table { width: 100%; }
+            th { background-color: #f0f0f0 !important; color: black !important; }
+            tr { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>BEP Öğrenci Listesi (2. Dönem)</h1>
+        <p class="subtitle">Bireyselleştirilmiş Eğitim Programı (BEP) gerektiren öğrencilerin listesi</p>
+    </header>
+
+    <section class="teacher-section">
+        <h2>Öğretmen Seçimi</h2>
+        <select id="teacherSelect" class="teacher-select">
+            <option value="">Lütfen bir öğretmen seçin</option>
+        </select>
+        
+        <div class="info-box">
+            <p><strong>Bilgi:</strong> Seçtiğiniz öğretmenin sorumlu olduğu BEP'li öğrenciler listelenecektir. Bu öğrenciler için BEP yıllık planı hazırlamalı ve bireyselleştirilmiş sınav uygulamalısınız.</p>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="printBtn" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+                    <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/>
+                </svg>
+                A4 Formatında Yazdır
+            </button>
+            <button id="downloadBtn" class="btn btn-success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                    <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                </svg>
+                JPG Olarak İndir
+            </button>
+            <button id="clearBtn" class="btn btn-accent">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg>
+                Temizle
+            </button>
+            <button id="showAllBtn" class="btn btn-warning">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+                </svg>
+                Tüm Öğrencileri Göster
+            </button>
+        </div>
+    </section>
+
+    <section class="student-table-container">
+        <div id="studentCount" class="student-count">Henüz bir öğretmen seçmediniz</div>
+        <table id="studentTable">
+            <thead>
+                <tr>
+                    <th>Öğrenci No</th>
+                    <th>Sınıf</th>
+                    <th>Adı Soyadı</th>
+                    <th>Özel Durumu</th>
+                    <th>Ders</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="5" class="no-data">Lütfen bir öğretmen seçin veya "Tüm Öğrencileri Göster" butonuna tıklayın</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <script>
+        // Tüm öğrenci verileri - 2. dönem Excel'deki tüm kayıtlar (İREM OK eklendi)
+        const studentData = [
+            { no: 721, sinif: '9/A', adSoyad: 'SILA TAŞ', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 325, sinif: '9/B', adSoyad: 'HÜMEYSA TAŞKIN', ozelDurum: 'Dikkat Eksikliği ve Hiperaktivite Bozukluğu', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 325, sinif: '9/B', adSoyad: 'HÜMEYSA TAŞKIN', ozelDurum: 'Dikkat Eksikliği ve Hiperaktivite Bozukluğu', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 325, sinif: '9/B', adSoyad: 'HÜMEYSA TAŞKIN', ozelDurum: 'Dikkat Eksikliği ve Hiperaktivite Bozukluğu', ders: 'SEÇ.KURAN-I KERİM', ogretmen: 'EMEL GÜZEL' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'MATEMATİK', ogretmen: 'MERYEM YILDIZ' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ARZU ERDOĞAN' },
+            { no: 685, sinif: '9/B', adSoyad: 'ZEYNEP ARSLAN', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü', ders: 'SEÇ.KURAN-I KERİM', ogretmen: 'EMEL GÜZEL' },
+            { no: 688, sinif: '9/D', adSoyad: 'SÜMEYYE KARATAŞ', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 688, sinif: '9/D', adSoyad: 'SÜMEYYE KARATAŞ', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 688, sinif: '9/D', adSoyad: 'SÜMEYYE KARATAŞ', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 688, sinif: '9/D', adSoyad: 'SÜMEYYE KARATAŞ', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'MATEMATİK', ogretmen: 'ÖNDER UYSAL' },
+            { no: 688, sinif: '9/D', adSoyad: 'SÜMEYYE KARATAŞ', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'KEVSER FİLİZ KISACIK' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'ZELİHA KÜRÜCÜ' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 2, sinif: '9/E', adSoyad: 'RUMEYSA UÇAR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TARİH', ogretmen: 'AYŞE ÖZLEM İBİŞ' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'BEDEN EĞİTİMİ VE SPOR', ogretmen: 'DİLEK TURAN' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MAHMUT MACİT' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'FİZİK', ogretmen: 'FATMA AHAT' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'MATEMATİK', ogretmen: 'TUĞÇE ÇALLI' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'MESLEKİ GELİŞİM ATÖLYESİ', ogretmen: 'ARZU ZENGİN AKBAŞ,DÖNDÜ AKGÜN' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'NURİ ŞEN' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'TEMEL TEKNİKLER ATÖLYESİ', ogretmen: 'AYŞE TARCAN YILDIZ,ARZU ZENGİN AKBAŞ' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'YABANCI DİL', ogretmen: 'ZELİHA KÜRÜCÜ' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'SEÇ.KURAN-I KERİM', ogretmen: 'MUHARREM KAYA' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'SEÇ.PROJE TASARIMI VE UYGULAMALARI', ogretmen: 'MERYEM YILDIZ' },
+            { no: 212, sinif: '9/G', adSoyad: 'DERİN GÖL', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik - Dil ve Konuşma Güçlüğü -Süregelen Hastalık', ders: 'SEÇMELİ ADABI MUHAŞERET', ogretmen: 'NURİ ŞEN' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'MERYEM YILDIZ' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ENSAR AYDIN' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 296, sinif: '10/A', adSoyad: 'ESRA SAĞDIÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MESLEKİ YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ENSAR AYDIN' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 553, sinif: '10/B', adSoyad: 'SAHRA NUR  AKTAŞ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ARZU ERDOĞAN' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 821, sinif: '10/D', adSoyad: 'CANSU ÇAKIR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'SEÇMELİ TÜRK DÜŞÜNCE TARİHİ', ogretmen: 'NUREL KÖKSAL' },
+            { no: 588, sinif: '10/D', adSoyad: 'CEREN  DİNÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 588, sinif: '10/D', adSoyad: 'CEREN  DİNÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 588, sinif: '10/D', adSoyad: 'CEREN  DİNÇ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ARZU ERDOĞAN' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 981, sinif: '10/D', adSoyad: 'EDA ATAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 829, sinif: '10/D', adSoyad: 'EMİNE TUNK', ozelDurum: 'Özel Öğrenme Güçlüğü-Dil ve Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 829, sinif: '10/D', adSoyad: 'EMİNE TUNK', ozelDurum: 'Özel Öğrenme Güçlüğü-Dil ve Konuşma Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 829, sinif: '10/D', adSoyad: 'EMİNE TUNK', ozelDurum: 'Özel Öğrenme Güçlüğü-Dil ve Konuşma Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 829, sinif: '10/D', adSoyad: 'EMİNE TUNK', ozelDurum: 'Özel Öğrenme Güçlüğü-Dil ve Konuşma Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 829, sinif: '10/D', adSoyad: 'EMİNE TUNK', ozelDurum: 'Özel Öğrenme Güçlüğü-Dil ve Konuşma Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ARZU ERDOĞAN' },
+            { no: 816, sinif: '10/D', adSoyad: 'SÜMEYYE CEREN POLAT', ozelDurum: 'İşitme Yetersizliği Az İşiten - Hafif Düzey Zihinsel Yetersizlik - Dil Konuşma Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'FİZİK', ogretmen: 'FATMA AHAT' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 840, sinif: '10/D', adSoyad: 'TUĞBA BAYRAK', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'MATEMATİK', ogretmen: 'ÖNDER UYSAL' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'AYŞE ALP' },
+            { no: 1091, sinif: '10/E', adSoyad: 'LEYLA TURAN', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MAHMUT MACİT' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'MATEMATİK', ogretmen: 'ÖNDER UYSAL' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'AYŞE ALP' },
+            { no: 233, sinif: '10/E', adSoyad: 'NEVANUR TAŞDEMİR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'MATEMATİK', ogretmen: 'ÖNDER UYSAL' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'AYŞE ALP' },
+            { no: 550, sinif: '10/E', adSoyad: 'NİSANUR  YAŞAR', ozelDurum: 'Hafif Düzeyde Zihinsel Yetersizlik', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'FİZİK', ogretmen: 'FATMA AHAT' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'MATEMATİK', ogretmen: 'KORKMAZ KAYNAR' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'TARİH', ogretmen: 'HALİME ARISOY' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'AYŞE ALP' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 1104, sinif: '10/F', adSoyad: 'ALBİNA   ÇINAR', ozelDurum: 'Özel Öğrenme Güçlüğü-Süregelen Hastalık', ders: 'MESLEKİ YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 849, sinif: '11/B', adSoyad: 'ESMANUR TAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 849, sinif: '11/B', adSoyad: 'ESMANUR TAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MUHARREM KAYA' },
+            { no: 849, sinif: '11/B', adSoyad: 'ESMANUR TAN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'SEÇMELİ TEMEL MATEMATİK', ogretmen: 'MERYEM YILDIZ' },
+            { no: 947, sinif: '11/CDE', adSoyad: 'RABİYA YILMAZ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'SÜLEYMAN İREZ' },
+            { no: 947, sinif: '11/CDE', adSoyad: 'RABİYA YILMAZ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'FELSEFE', ogretmen: 'DÖNDÜ BELLİ' },
+            { no: 947, sinif: '11/CDE', adSoyad: 'RABİYA YILMAZ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'SEÇMELİ TEMEL MATEMATİK', ogretmen: 'TUĞÇE ÇALLI' },
+            { no: 134, sinif: '12/BC1', adSoyad: 'HAYRUNNİSA ZENGİN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ARZU ERDOĞAN' },
+            { no: 134, sinif: '12/BC1', adSoyad: 'HAYRUNNİSA ZENGİN', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'YABANCI DİL', ogretmen: 'AYKUT YILDIRIM' },
+            { no: 66, sinif: '12/BC2', adSoyad: 'EMİNE NAZ CURA', ozelDurum: 'İşitme Yetersizliği Az İşiten', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ENSAR AYDIN' },
+            { no: 773, sinif: '12/BC2', adSoyad: 'FATMA OĞUR', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'ENSAR AYDIN' },
+            { no: 463, sinif: '12/DE', adSoyad: 'KÜBRA YILDIZ', ozelDurum: 'Özel Öğrenme Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'AYŞE ALP' },
+            // Yeni eklenen öğrenci: İREM OK (No: 563, 9/G)
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'BİYOLOJİ', ogretmen: 'ARZU BAHTİYAR' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'COĞRAFYA', ogretmen: 'TUĞBA ŞENKAL' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'DİN KÜLTÜRÜ VE AHLAK BİLGİSİ', ogretmen: 'MAHMUT MACİT' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'KİMYA', ogretmen: 'MEHMET SALİH BEYAZGÜL' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'MATEMATİK', ogretmen: 'TUĞÇE ÇALLI' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'TÜRK DİLİ VE EDEBİYATI', ogretmen: 'NURİ ŞEN' },
+            { no: 563, sinif: '9/G', adSoyad: 'İREM OK', ozelDurum: 'Dil ve Konuşma Güçlüğü', ders: 'SEÇ.KURAN-I KERİM', ogretmen: 'MUHARREM KAYA' }
+        ];
+
+        // Konsola toplam kayıt sayısını yaz (kontrol için)
+        console.log('Toplam öğrenci kaydı (İREM OK dahil):', studentData.length);
+
+        // Öğretmen listesini oluştur
+        const teacherSelect = document.getElementById('teacherSelect');
+        const studentTable = document.getElementById('studentTable');
+        const studentCount = document.getElementById('studentCount');
+        const printBtn = document.getElementById('printBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const showAllBtn = document.getElementById('showAllBtn');
+
+        // Öğretmenleri topla (tekilleştirilmiş)
+        let teacherSet = new Set();
+        
+        studentData.forEach(item => {
+            if (item.ogretmen.includes(',')) {
+                const teachers = item.ogretmen.split(',');
+                teachers.forEach(teacher => teacherSet.add(teacher.trim()));
+            } else {
+                teacherSet.add(item.ogretmen.trim());
+            }
+        });
+        
+        const teachers = Array.from(teacherSet).sort();
+        teachers.forEach(teacher => {
+            const option = document.createElement('option');
+            option.value = teacher;
+            option.textContent = teacher;
+            teacherSelect.appendChild(option);
+        });
+
+        teacherSelect.addEventListener('change', function() {
+            updateStudentList(this.value);
+        });
+
+        function updateStudentList(teacher, showAll = false) {
+            const tbody = studentTable.querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            if (!teacher && !showAll) {
+                studentCount.textContent = 'Henüz bir öğretmen seçmediniz';
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">Lütfen bir öğretmen seçin veya "Tüm Öğrencileri Göster" butonuna tıklayın</td></tr>';
+                return;
+            }
+            
+            let filteredStudents;
+            if (showAll) {
+                filteredStudents = studentData;
+                studentCount.textContent = `Tüm BEP'li öğrenciler - Toplam ${filteredStudents.length} kayıt`;
+            } else {
+                filteredStudents = studentData.filter(student => student.ogretmen.includes(teacher));
+                studentCount.textContent = `${teacher} öğretmenine ait ${filteredStudents.length} BEP'li öğrenci bulunmaktadır`;
+            }
+            
+            if (filteredStudents.length === 0) {
+                if (!showAll) studentCount.textContent = `${teacher} öğretmenine ait BEP'li öğrenci bulunmamaktadır`;
+                tbody.innerHTML = '<tr><td colspan="5" class="no-data">BEP\'li öğrenci bulunmamaktadır</td></tr>';
+                return;
+            }
+            
+            filteredStudents.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.no}</td>
+                    <td>${student.sinif}</td>
+                    <td>${student.adSoyad}</td>
+                    <td class="special-status" title="${student.ozelDurum}">${student.ozelDurum}</td>
+                    <td>${student.ders}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        printBtn.addEventListener('click', () => window.print());
+        clearBtn.addEventListener('click', () => {
+            teacherSelect.value = '';
+            updateStudentList('');
+        });
+        showAllBtn.addEventListener('click', () => updateStudentList('', true));
+
+        downloadBtn.addEventListener('click', function() {
+            const element = document.querySelector('.student-table-container');
+            const originalStyles = { fontSize: element.style.fontSize, backgroundColor: element.style.backgroundColor };
+            element.style.fontSize = '16px';
+            element.style.backgroundColor = 'white';
+            
+            html2canvas(element, {
+                scale: 4,
+                useCORS: true,
+                logging: false,
+                width: element.scrollWidth,
+                height: element.scrollHeight,
+                backgroundColor: '#ffffff',
+                onclone: function(clonedDoc) {
+                    const clonedElement = clonedDoc.querySelector('.student-table-container');
+                    clonedElement.style.fontSize = '16px';
+                    clonedElement.style.backgroundColor = 'white';
+                    const table = clonedElement.querySelector('table');
+                    table.style.border = '2px solid #000';
+                    clonedElement.querySelectorAll('th').forEach(th => {
+                        th.style.backgroundColor = '#3498db';
+                        th.style.color = 'white';
+                        th.style.fontWeight = 'bold';
+                        th.style.padding = '12px';
+                        th.style.border = '1px solid #000';
+                    });
+                    clonedElement.querySelectorAll('td').forEach(td => {
+                        td.style.padding = '10px';
+                        td.style.border = '1px solid #000';
+                    });
+                }
+            }).then(canvas => {
+                element.style.fontSize = originalStyles.fontSize;
+                element.style.backgroundColor = originalStyles.backgroundColor;
+                const link = document.createElement('a');
+                link.download = 'BEP-Ogrenci-Listesi.jpg';
+                link.href = canvas.toDataURL('image/jpeg', 1.0);
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>
